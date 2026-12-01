@@ -23,8 +23,7 @@ from graphics_functions import (
 pygame.init()
 
 #system setup
-screen_size = (pygame.display.get_desktop_sizes()[0][0],
-               pygame.display.get_desktop_sizes()[0][1] - 60)
+screen_size = (750, 500)
 target_fps = 60
 
 screen = pygame.display.set_mode(screen_size)
@@ -44,8 +43,6 @@ logging.basicConfig(
 )
 
 #rendering variables
-gravity = 0.5
-
 frame = 0
 start_time = time.time()
 depth_buffer = []
@@ -172,24 +169,6 @@ triangle_points = [
     [-50,-50,0],
     [-50,50,0],
     [50,-50,0]
-]
-
-cube_points = [
-    [-50,-50,50],
-    [50,-50,50],
-    [50,50,50],
-    [-50,50,50],
-    [-50,-50,150],
-    [50,-50,150],
-    [50,50,150],
-    [-50,50,150]
-    ]
-    
-plane_points = [
-    [-50,-50,0],
-    [50,-50,0],
-    [50,50,0],
-    [-50,50,0]
 ]
 
 setup_objects = [
