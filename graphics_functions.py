@@ -1,5 +1,12 @@
 import math
 
+def clamp(value, min, max):
+    if value < min:
+        return min
+    elif value > max:
+        return max
+    else:
+        return value
 
 def rotate_points(points, rotation):
     
@@ -18,6 +25,33 @@ def rotate_points(points, rotation):
         x2 = z1 * math.sin(ry) + x1 * math.cos(ry)
         y2 = y1
         z2 = z1 * math.cos(ry) - x1 * math.sin(ry)
+
+        #rotate z
+        x3 = x2 * math.cos(rz) - y2 * math.sin(rz)
+        y3 = x2 * math.sin(rz) + y2 * math.cos(rz)
+        z3 = z2
+        
+        rotated_points.append([x3, y3, z3])
+        
+    return rotated_points
+
+def rotate_camera(points, rotation):
+    
+    rotated_points = []
+    rx = rotation[0] * (math.pi / 180)
+    ry = rotation[1] * (math.pi / 180)
+    rz = rotation[2] * (math.pi / 180)
+    
+    for x, y, z in points:
+        #rotate y
+        x1 = z * math.sin(ry) + x * math.cos(ry)
+        y1 = y
+        z1 = z * math.cos(ry) - x * math.sin(ry)
+
+        #rotate x
+        x2 = x1
+        y2 = y1 * math.cos(rx) - z1 * math.sin(rx)
+        z2 = y1 * math.sin(rx) + z1 * math.cos(rx)
 
         #rotate z
         x3 = x2 * math.cos(rz) - y2 * math.sin(rz)
@@ -84,7 +118,7 @@ def project_points(points, focal_length, screen_size):
         fx = focal_length * (x / z) + (screen_size[0] / 2)
         fy = focal_length * (y / z) + (screen_size[1] / 2)
 
-        if fx > 10000000 or fx < -10000000 or fy > 10000000 or fx < -10000000:
+        if fx > 100000 or fx < -100000 or fy > 100000 or fx < -100000:
             return
 
         flat_points.append([fx, fy])

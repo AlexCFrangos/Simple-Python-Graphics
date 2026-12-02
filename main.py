@@ -14,8 +14,10 @@ import numpy
 import pygame
 
 from graphics_functions import (
+    clamp,
     clip_points,
     project_points,
+    rotate_camera,
     rotate_points,
     scale_points,
 )
@@ -109,24 +111,28 @@ class Camera:
         self.y_input = 0
         self.z_input = 0
         self.move_speed = 0.25
-        self.sensitivity = 0.25
+        self.sensitivity = 0.1
         self.move_direction = [0, 0, 0]
         self.orientation_forward = [0, 0, 0]
         self.orientation_right = [0, 0, 0]
+        self.orientation_up = [0, 0, 0]
         self.velocity = [0, 0, 0]
         self.linear_damping = 0.1
 
     def get_camera_points(self, points):
-        camera_points = rotate_points(points, self.rotation)
+        camera_points = rotate_camera(points, self.rotation)
         camera_points = clip_points(camera_points, self.clipping_distance)
 
         return camera_points
 
     def handle_input(self, keys, mouse_pos):
+        rx = self.rotation[0] * (math.pi / 180)
         ry = self.rotation[1] * (math.pi / 180)
 
         if mouse_locked:
+            self.rotation[0] += mouse_pos[1] * self.sensitivity
             self.rotation[1] -= mouse_pos[0] * self.sensitivity
+        self.rotation[0] = clamp(self.rotation[0], -89, 89)
 
         if keys[pygame.key.key_code('a')] == True:
             self.x_input = 1
@@ -149,21 +155,22 @@ class Camera:
         else:
             self.z_input = 0
 
-        self.orientation_forward = [math.sin(ry), 0, -math.cos(ry)]
+        self.orientation_forward = [math.sin(ry) * math.cos(rx), -math.sin(rx), -math.cos(ry) * math.cos(rx)]
         self.orientation_right = [math.cos(ry), 0, math.sin(ry)]
+        self.orientation_up = [math.sin(ry) * math.sin(rx), math.cos(rx), -math.cos(ry) * math.sin(rx)]
 
         raw_direction = numpy.add(
-            numpy.multiply(self.orientation_forward, self.z_input * self.move_speed),
-            numpy.multiply(self.orientation_right, self.x_input * self.move_speed)
+            numpy.add(
+                numpy.multiply(self.orientation_forward, self.z_input * self.move_speed),
+                numpy.multiply(self.orientation_right, self.x_input * self.move_speed)
+            ),
+            numpy.multiply(self.orientation_up, self.y_input * self.move_speed)
         )
 
         if numpy.linalg.norm(raw_direction) != 0:
             self.move_direction = raw_direction / numpy.linalg.norm(raw_direction)
         else:
             self.move_direction = raw_direction
-
-        #force set vertical input
-        self.move_direction[1] = self.y_input
 
 triangle_points = [
     [-50,-50,0],
